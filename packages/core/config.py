@@ -36,8 +36,8 @@ class Settings(BaseSettings):
 
     # LLM / Agent configuration
     llm_provider: str = "gemini"  # gemini | openai
-    llm_fast_model: str = "gemini-2.5-flash"
-    llm_judge_model: str = "gemini-2.5-pro"
+    llm_fast_model: str = "gemini-3.5-flash-lite"
+    llm_judge_model: str = "gemini-3.8-flash"
     llm_fallback_model: str = "gemini-3.5-flash"
     gemini_api_key: str = ""
     openai_api_key: str = ""
