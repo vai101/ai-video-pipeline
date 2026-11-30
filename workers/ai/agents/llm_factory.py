@@ -34,19 +34,45 @@ def _build_model(model_name: str, temperature: float = 0.1) -> BaseChatModel:
             raise RuntimeError("GEMINI_API_KEY is not configured in .env")
         from langchain_google_genai import ChatGoogleGenerativeAI
 
-        return ChatGoogleGenerativeAI(
-            model=model_name,
-            google_api_key=settings.gemini_api_key,
-            temperature=temperature,
-            thinking_level="low",
-            timeout=120,
-            max_retries=3,
-        )
+        fallback_setting = getattr(settings, "llm_fallback_model", None)
+        candidate_models: list[str] = []
+        for m in [
+            model_name,
+            fallback_setting,
+            "gemini-3.6-flash",
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash-lite",
+        ]:
+            if m and m.startswith("gemini-") and m not in candidate_models:
+                candidate_models.append(m)
+
+        clients = [
+            ChatGoogleGenerativeAI(
+                model=m,
+                google_api_key=settings.gemini_api_key,
+                temperature=temperature,
+                thinking_level="low",
+                timeout=45,
+                max_retries=1,
+            )
+            for m in candidate_models
+        ]
+        if len(clients) > 1:
+            return clients[0].with_fallbacks(clients[1:])
+        return clients[0]
 
     if provider == "openai":
         if not settings.openai_api_key:
             raise RuntimeError("OPENAI_API_KEY is not configured in .env")
-        from langchain_openai import ChatOpenAI
+        try:
+            from importlib import import_module
+
+            ChatOpenAI = import_module("langchain_openai").ChatOpenAI
+        except ImportError as exc:
+            raise RuntimeError(
+                "The langchain-openai package is required for the OpenAI provider. "
+                "Install it with: pip install langchain-openai"
+            ) from exc
 
         return ChatOpenAI(
             model=model_name,
