@@ -38,8 +38,9 @@ def _build_model(model_name: str, temperature: float = 0.1) -> BaseChatModel:
             model=model_name,
             google_api_key=settings.gemini_api_key,
             temperature=temperature,
-            timeout=35.0,
-            max_retries=1,
+            thinking_level="low",
+            timeout=120,
+            max_retries=3,
         )
 
     if provider == "openai":
