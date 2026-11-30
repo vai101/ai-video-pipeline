@@ -1,0 +1,14 @@
+﻿.git/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.venv/
+apps/web/
+apps/web-temp/
+evals/clips/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
